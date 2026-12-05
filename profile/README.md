@@ -7,7 +7,7 @@
 
 Open, portable, reproducible Nextflow workflows for public health genomics, built and maintained by CDC's Office of Advanced Molecular Detection (OAMD).
 
-[![Nextflow](https://img.shields.io/badge/nextflow%20DSL2-%E2%89%A524.10.4-23aa62?style=for-the-badge&labelColor=000000&logo=nextflow&logoColor=white)](https://www.nextflow.io/) [![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?style=for-the-badge&labelColor=000000&logo=docker&logoColor=white)](https://www.docker.com/) [![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c?style=for-the-badge&labelColor=000000)](https://sylabs.io/docs/) [![tested with nf-test](https://img.shields.io/badge/tested%20with-nf--test-337ab7?style=for-the-badge&labelColor=000000)](https://www.nf-test.com) [![license MIT-0](https://img.shields.io/badge/license-MIT--0-1a7f4f?style=for-the-badge&labelColor=000000)](https://opensource.org/license/mit-0) [![CDC AMD](https://img.shields.io/badge/CDC-Advanced%20Molecular%20Detection-0057B7?style=for-the-badge&labelColor=000000)](https://www.cdc.gov/advanced-molecular-detection/)
+[![Nextflow](https://img.shields.io/badge/nextflow%20DSL2-%E2%89%A526.04.0-23aa62?style=for-the-badge&labelColor=000000&logo=nextflow&logoColor=white)](https://www.nextflow.io/) [![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?style=for-the-badge&labelColor=000000&logo=docker&logoColor=white)](https://www.docker.com/) [![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c?style=for-the-badge&labelColor=000000)](https://sylabs.io/docs/) [![tested with nf-test](https://img.shields.io/badge/tested%20with-nf--test-337ab7?style=for-the-badge&labelColor=000000)](https://www.nf-test.com) [![license MIT-0](https://img.shields.io/badge/license-MIT--0-1a7f4f?style=for-the-badge&labelColor=000000)](https://opensource.org/license/mit-0) [![CDC AMD](https://img.shields.io/badge/CDC-Advanced%20Molecular%20Detection-0057B7?style=for-the-badge&labelColor=000000)](https://www.cdc.gov/advanced-molecular-detection/)
 
 </div>
 
@@ -88,11 +88,38 @@ Listed alphabetically. Every pipeline follows the [`ph-core` standards](#standar
 ```bash
 nextflow run amd-ph-core/tbvarpipe -r 1.2.2 \
   -profile docker,amd \
+  --static_assets <asset root> \
   --input samplesheet.csv \
   --outdir results
 ```
 
+`tbvarpipe` 1.2.2 predates Nextflow 26.04's config parser: run it with Nextflow 24.10.4 to 25.10.x, or on 26.04 with `NXF_SYNTAX_PARSER=v1`, until its next release.
+
 More pipelines are on the way. This table lists everything that is public today; it grows as each one is released.
+
+## Running amd-ph-core pipelines
+
+Use **Nextflow 26.04 or later** with its default config parser.
+
+Outside the AMD Platform, give the reference-asset root on the command line (or in `-params-file params.yaml`):
+
+```bash
+nextflow run amd-ph-core/<pipeline> -r <version> \
+  -profile docker,amd \
+  --static_assets <asset root> \
+  --input samplesheet.csv --outdir results
+```
+
+On the AMD Platform, the `amdp_<tier>` profile sets the container registry, the asset root, the AWS Batch queue and the work directory:
+
+```bash
+export AWS_ACCOUNT_ID=<account id>
+nextflow run amd-ph-core/<pipeline> -r <version> \
+  -profile docker,amd,amdp_<tier> \
+  --input s3://.../samplesheet.csv --outdir s3://.../results
+```
+
+Use `-c` only for settings nothing else is derived from (executor or queue tweaks, process resources, AWS settings); never for `static_assets`, `container_org` or `amdp_*` params. The [configs README](https://github.com/amd-ph-core/configs#readme) has the rest.
 
 ## Tools
 
